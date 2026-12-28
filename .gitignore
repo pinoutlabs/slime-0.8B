@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+eval-work/
+*.gguf
+*.safetensors
+*.parquet
+*.jsonl
+gpqa_diamond.csv
+.env
+.DS_Store

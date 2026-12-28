@@ -1,0 +1,11 @@
+requests
+datasets
+pyarrow
+transformers
+evalplus
+math-verify
+sympy
+lm-eval
+langdetect
+immutabledict
+nltk
