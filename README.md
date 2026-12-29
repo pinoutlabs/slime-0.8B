@@ -162,7 +162,7 @@ Each score below is the better of the thinking and non-thinking results for that
 | MATH-500 | 42.20<sup>T</sup> |
 | GSM8K | 65.73<sup>NT</sup> |
 | MMLU | 53.87<sup>NT</sup> |
-| MMLU-Pro | {{MMLUPRO}} |
+| MMLU-Pro | 29.18<sup>T</sup> |
 | GPQA-Diamond | 20.20<sup>NT</sup> |
 | IFEval (prompt strict / loose) | 51.94<sup>NT</sup> / 57.30<sup>NT</sup> |
 
@@ -180,7 +180,7 @@ All scores are percentages, measured on the BF16 weights with greedy decoding an
 | MATH-500 | **42.20** | 39.60 |
 | GSM8K | 60.50 | **65.73** |
 | MMLU | 50.63 | **53.87** |
-| MMLU-Pro | 29.18 | {{MMLUPRO_NT}} |
+| MMLU-Pro | 29.18 | 28.88 |
 | GPQA-Diamond | 10.61 | **20.20** |
 | IFEval (prompt strict) | 46.58 | **51.94** |
 | IFEval (prompt loose) | 51.57 | **57.30** |
@@ -208,7 +208,7 @@ All scores are percentages, measured on the BF16 weights with greedy decoding an
 | MATH-500 | 42.20<sup>T</sup> | – | – | 86.6 |
 | GSM8K | 65.73<sup>NT</sup> | – | 30.71 | 82.6 |
 | MMLU | 53.87<sup>NT</sup> | – | 35.01 | – |
-| MMLU-Pro | {{MMLUPRO}} | 42.3 | 12.13 | – |
+| MMLU-Pro | 29.18<sup>T</sup> | 42.3 | 12.13 | – |
 | GPQA-Diamond | 20.20<sup>NT</sup> | 11.9 | 24.11 | – |
 | IFEval (prompt strict) | 51.94<sup>NT</sup> | 52.1 | 49.17 | – |
 
