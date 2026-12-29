@@ -1,21 +1,86 @@
+<div align="center">
+
 # slime-0.8B
 
-slime-0.8B is an open-weights language model from **Pinout Labs**, based on [Qwen/Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B). It supports both thinking and non-thinking chat modes. This release contains checkpoint **J4-B** and is distributed under the Apache License 2.0.
+**A small open-weights model for coding, math and reasoning, by Pinout Labs.**
 
-The model uses the `qwen35` architecture and has a native context length of 262,144 tokens. Use a recent version of your inference runtime with Qwen3.5 support.
+[![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-slime--0.8B-FFD21E)](https://huggingface.co/pinoutlabs/slime-0.8B)
+[![GGUF](https://img.shields.io/badge/%F0%9F%A4%97%20GGUF-BF16%20%C2%B7%20Q8__0%20%C2%B7%20Q4__K__M-FFD21E)](https://huggingface.co/pinoutlabs/slime-0.8B-GGUF)
+[![Ollama](https://img.shields.io/badge/Ollama-imisbahk%2Fslime-000000)](https://ollama.com/imisbahk/slime)
+[![License](https://img.shields.io/badge/License-Apache--2.0-blue)](LICENSE)
 
-This repository contains usage instructions, Ollama Modelfiles, and evaluation scripts. Model weights are hosted on Hugging Face.
+</div>
+
+## Model summary
+
+**slime-0.8B** is an open-weights language model from **Pinout Labs**, post-trained from [Qwen/Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) with a focus on coding, math and reasoning. This release is checkpoint **J4-B**, released on 29 December 2026 under the Apache License 2.0.
+
+### Key features
+
+- **Small enough to run locally.** 752M parameters (BF16 safetensors, about 1.5 GB). The Q4_K_M GGUF is about 535 MB.
+- **Two modes.** *Thinking* mode writes a reasoning trace inside `<think> ... </think>` before answering. *Non-thinking* mode answers directly. Thinking is on by default.
+- **Coding, math and reasoning focus.** Evaluated on HumanEval(+), MBPP(+), LiveCodeBench v6, MATH-500, GSM8K, MMLU, MMLU-Pro, GPQA-Diamond and IFEval.
+- **Long native context.** 262,144 tokens, inherited from the base model.
+- **Multiple formats.** BF16 safetensors, GGUF (BF16, Q8_0, Q4_K_M) and Ollama. MLX weights for Apple Silicon are coming soon.
+
+### Model details
+
+| | |
+| --- | --- |
+| Developer | Pinout Labs |
+| Base model | [Qwen/Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) |
+| Checkpoint | J4-B |
+| Parameters | 752,393,024 |
+| Architecture | `Qwen3_5ForCausalLM` (GGUF: `qwen35`), 24 layers, hidden size 1024 |
+| Context length | 262,144 tokens (native) |
+| Precision | BF16 |
+| Modes | Thinking (default) and non-thinking |
+| License | Apache-2.0 |
+| Release date | 29 December 2026 |
 
 ## Downloads
 
-| Format | Repository |
+| Format | Where |
 | --- | --- |
 | BF16 safetensors | [pinoutlabs/slime-0.8B](https://huggingface.co/pinoutlabs/slime-0.8B) |
 | GGUF: BF16, Q8_0, Q4_K_M | [pinoutlabs/slime-0.8B-GGUF](https://huggingface.co/pinoutlabs/slime-0.8B-GGUF) |
-| MLX 4-bit | [pinoutlabs/slime-0.8B-MLX-4bit](https://huggingface.co/pinoutlabs/slime-0.8B-MLX-4bit) |
-| MLX 8-bit | [pinoutlabs/slime-0.8B-MLX-8bit](https://huggingface.co/pinoutlabs/slime-0.8B-MLX-8bit) |
+| Ollama | [ollama.com/imisbahk/slime](https://ollama.com/imisbahk/slime) |
+| MLX (Apple Silicon) | Coming soon |
+| Code, Modelfiles, eval scripts | [github.com/pinoutlabs/slime-0.8B](https://github.com/pinoutlabs/slime-0.8B) |
 
 ## Quickstart
+
+Use a recent version of your runtime with Qwen3.5 support.
+
+### Ollama
+
+```bash
+ollama run imisbahk/slime            # Q4_K_M (same as :0.8b and :0.8b-q4_k_m)
+ollama run imisbahk/slime:0.8b-q8_0   # Q8_0
+```
+
+Thinking is on by default. Pass `--think=false` for non-thinking mode, or `--think=true` to be explicit.
+
+To build from the included Modelfiles:
+
+```bash
+hf download pinoutlabs/slime-0.8B-GGUF slime-0.8B-Q4_K_M.gguf --local-dir ollama
+ollama create slime-0.8b -f ollama/Modelfile.q4_k_m
+ollama run slime-0.8b
+```
+
+The other Modelfiles are `ollama/Modelfile.q8_0` and `ollama/Modelfile.bf16`. Download the matching GGUF into the same directory before creating those variants.
+
+### llama.cpp
+
+```bash
+# Thinking (default)
+llama-cli -hf pinoutlabs/slime-0.8B-GGUF:Q4_K_M -c 8192 --jinja -cnv
+
+# Non-thinking
+llama-cli -hf pinoutlabs/slime-0.8B-GGUF:Q4_K_M -c 8192 --jinja -cnv \
+  --chat-template-kwargs '{"enable_thinking":false}'
+```
 
 ### Transformers
 
@@ -33,26 +98,30 @@ model = AutoModelForCausalLM.from_pretrained(
     model_id, dtype=torch.bfloat16, device_map="auto"
 )
 
-messages = [{"role": "user", "content": "What is 17 * 23? Answer briefly."}]
+messages = [{"role": "user", "content": "Write a Python function that returns the n-th Fibonacci number."}]
 inputs = tokenizer.apply_chat_template(
     messages,
     add_generation_prompt=True,
-    enable_thinking=False,  # Set to True for thinking mode.
+    enable_thinking=True,  # Set to False for non-thinking mode.
     tokenize=True,
     return_dict=True,
     return_tensors="pt",
 ).to(model.device)
 
-with torch.inference_mode():
-    output = model.generate(
-        **inputs,
-        max_new_tokens=32768,
-        do_sample=False,
-        eos_token_id=[248046, 248044],
-        pad_token_id=248044,
-    )
+output = model.generate(
+    **inputs,
+    max_new_tokens=8192,
+    do_sample=True,
+    temperature=0.7,
+    top_p=0.8,
+    top_k=20,
+    eos_token_id=[248046, 248044],
+    pad_token_id=248044,
+)
 print(tokenizer.decode(output[0, inputs["input_ids"].shape[-1]:], skip_special_tokens=True))
 ```
+
+In thinking mode, the output starts with the reasoning trace and ends it with `</think>`; the final answer follows.
 
 ### vLLM
 
@@ -61,113 +130,97 @@ pip install -U vllm
 vllm serve pinoutlabs/slime-0.8B --dtype bfloat16 --max-model-len 32768
 ```
 
-### llama.cpp
+### MLX (Apple Silicon)
 
-```bash
-llama-cli -hf pinoutlabs/slime-0.8B-GGUF:Q4_K_M -c 8192 --jinja -cnv
-```
+Coming soon.
 
-Or download and run a local file:
+### Recommended sampling
 
-```bash
-pip install -U huggingface_hub
-hf download pinoutlabs/slime-0.8B-GGUF slime-0.8B-Q4_K_M.gguf --local-dir .
-llama-cli -m slime-0.8B-Q4_K_M.gguf -c 8192 --jinja -cnv
+| Parameter | Value |
+| --- | ---: |
+| temperature | 0.7 |
+| top_p | 0.8 |
+| top_k | 20 |
 
-# Non-thinking
-llama-cli -m slime-0.8B-Q4_K_M.gguf -c 8192 --jinja -cnv \
-  --chat-template-kwargs '{"enable_thinking":false}'
-```
-
-### Ollama
-
-```bash
-ollama run hf.co/pinoutlabs/slime-0.8B-GGUF:Q4_K_M --think=false
-ollama run hf.co/pinoutlabs/slime-0.8B-GGUF:Q8_0 --think=true
-ollama run hf.co/pinoutlabs/slime-0.8B-GGUF:BF16
-```
-
-To use the included Modelfiles:
-
-```bash
-hf download pinoutlabs/slime-0.8B-GGUF slime-0.8B-Q4_K_M.gguf --local-dir ollama
-ollama create slime-0.8b -f ollama/Modelfile.q4_k_m
-ollama run slime-0.8b --think=false
-```
-
-The other Modelfiles are `ollama/Modelfile.q8_0` and `ollama/Modelfile.bf16`. Download the matching GGUF into the same directory before creating those variants.
-
-### MLX on Apple Silicon
-
-```bash
-pip install -U mlx-lm
-
-# 4-bit, non-thinking
-mlx_lm.generate --model pinoutlabs/slime-0.8B-MLX-4bit \
-  --prompt "What is 17 * 23? Answer briefly." --max-tokens 512 --temp 0 \
-  --chat-template-config '{"enable_thinking": false}'
-
-# 8-bit, thinking
-mlx_lm.generate --model pinoutlabs/slime-0.8B-MLX-8bit \
-  --prompt "What is 17 * 23? Answer briefly." --max-tokens 2048 --temp 0 \
-  --chat-template-config '{"enable_thinking": true}'
-```
+These are the defaults in the release Ollama Modelfiles (`num_ctx 8192`). The benchmarks below were run with greedy decoding, not sampling.
 
 ## Benchmarks
 
-All reported scores were measured on the full-precision BF16 GGUF of slime-0.8B (checkpoint J4-B) using greedy decoding with **maxNewTokens=32768**. Quantized formats have not been separately benchmarked here. Entries marked TBD are still pending.
+<div align="center">
+<img src="assets/benchmarks.png" alt="slime-0.8B benchmark scores, best of thinking and non-thinking" width="820">
+</div>
 
-### Non-Thinking
+Each score below is the better of the thinking and non-thinking results for that benchmark. The superscript shows which mode produced it: <sup>T</sup> = thinking, <sup>NT</sup> = non-thinking.
 
-Decoding: greedy, maxNewTokens=32768.
+| Benchmark | slime-0.8B |
+| --- | ---: |
+| HumanEval | 37.80<sup>T</sup> |
+| HumanEval+ | 34.15<sup>T</sup> |
+| MBPP | 48.15<sup>NT</sup> |
+| MBPP+ | 40.74<sup>NT</sup> |
+| LiveCodeBench v6 | 3.32<sup>T</sup> |
+| MATH-500 | 42.20<sup>T</sup> |
+| GSM8K | 65.73<sup>NT</sup> |
+| MMLU | 53.87<sup>NT</sup> |
+| MMLU-Pro | {{MMLUPRO}} |
+| GPQA-Diamond | 20.20<sup>NT</sup> |
+| IFEval (prompt strict / loose) | 51.94<sup>NT</sup> / 57.30<sup>NT</sup> |
 
-| Benchmark | Score (%) | Decoding |
-| --- | ---: | --- |
-| HumanEval | 35.37 | greedy, maxNewTokens=32768 |
-| HumanEval+ | 31.10 | greedy, maxNewTokens=32768 |
-| MBPP | 48.15 | greedy, maxNewTokens=32768 |
-| MBPP+ | 40.74 | greedy, maxNewTokens=32768 |
-| MATH-500 | 39.60 | greedy, maxNewTokens=32768 |
-| GSM8K (strict explicit-answer parse) | 65.73 | greedy, maxNewTokens=32768 |
-| IFEval (prompt-level strict) | 51.94 | greedy, maxNewTokens=32768 |
-| IFEval (prompt-level loose) | 57.30 | greedy, maxNewTokens=32768 |
-| IFEval (instruction-level strict) | 62.59 | greedy, maxNewTokens=32768 |
-| IFEval (instruction-level loose) | 67.51 | greedy, maxNewTokens=32768 |
-| GPQA-Diamond | 20.20 | greedy, maxNewTokens=32768 |
-| MMLU (strict letter parse) | 52.98 | greedy, maxNewTokens=32768 |
-| MMLU (with boxed-value mapping) | 53.87 | greedy, maxNewTokens=32768 |
-| MMLU-Pro | [TBD — overnight eval running] | greedy, maxNewTokens=32768 |
-| LiveCodeBench-v6 | 2.75 | greedy, maxNewTokens=32768 |
+All scores are percentages, measured on the BF16 weights with greedy decoding and up to 32,768 new tokens. Quantized GGUF files were not benchmarked separately.
 
-### Thinking
+### Thinking vs non-thinking
 
-Decoding: greedy, maxNewTokens=32768.
+| Benchmark | Thinking | Non-thinking |
+| --- | ---: | ---: |
+| HumanEval | **37.80** | 35.37 |
+| HumanEval+ | **34.15** | 31.10 |
+| MBPP | 46.30 | **48.15** |
+| MBPP+ | 38.36 | **40.74** |
+| LiveCodeBench v6 | **3.32** | 2.75 |
+| MATH-500 | **42.20** | 39.60 |
+| GSM8K | 60.50 | **65.73** |
+| MMLU | 50.63 | **53.87** |
+| MMLU-Pro | 29.18 | {{MMLUPRO_NT}} |
+| GPQA-Diamond | 10.61 | **20.20** |
+| IFEval (prompt strict) | 46.58 | **51.94** |
+| IFEval (prompt loose) | 51.57 | **57.30** |
 
-| Benchmark | Score (%) | Decoding |
-| --- | ---: | --- |
-| HumanEval | 37.80 | greedy, maxNewTokens=32768 |
-| HumanEval+ | 34.15 | greedy, maxNewTokens=32768 |
-| MBPP | 46.30 | greedy, maxNewTokens=32768 |
-| MBPP+ | 38.36 | greedy, maxNewTokens=32768 |
-| MATH-500 | 42.20 | greedy, maxNewTokens=32768 |
-| GSM8K (strict explicit-answer parse) | 60.50 | greedy, maxNewTokens=32768 |
-| IFEval (prompt-level strict) | 46.58 | greedy, maxNewTokens=32768 |
-| IFEval (prompt-level loose) | 51.57 | greedy, maxNewTokens=32768 |
-| GPQA-Diamond | 10.61 | greedy, maxNewTokens=32768 |
-| MMLU | [TBD — overnight eval running] | greedy, maxNewTokens=32768 |
-| MMLU-Pro | [TBD — overnight eval running] | greedy, maxNewTokens=32768 |
-| LiveCodeBench-v6 | 3.32 | greedy, maxNewTokens=32768 |
+**Scoring notes**
 
-GSM8K uses a strict explicit-answer parser that recognizes formats such as `#### 42`, boxed numerical answers, and "The answer is 42". The primary MMLU score extracts option letters; the additional MMLU row maps explicitly stated answer values to a unique matching choice.
+- GSM8K uses a strict explicit-answer parser that accepts formats such as `#### 42`, boxed numbers and "The answer is 42".
+- The MMLU non-thinking score (53.87) maps explicitly stated answer values to a unique matching choice. With plain option-letter extraction, the non-thinking score is 52.98.
+- MMLU-Pro is scored by extracting the letter from "the answer is (X)". Answers with no readable letter count as wrong.
+- In thinking mode, some answers reach the 32,768-token limit without finishing; these count as wrong.
 
-## Reproducing the benchmarks
+Reproduction scripts are in [eval/](eval/README.md).
 
-See [eval/README.md](eval/README.md).
+## Repository contents
+
+| Path | Contents |
+| --- | --- |
+| [`ollama/`](ollama/) | Ollama Modelfiles for BF16, Q8_0 and Q4_K_M |
+| [`eval/`](eval/README.md) | Benchmark harness and rescoring scripts |
+| [`assets/`](assets/) | Benchmark chart and the script that generates it |
 
 ## Limitations
 
-slime-0.8B is a small model and can produce incorrect answers, faulty code, or repetitive reasoning. It may occasionally continue generating until it reaches the token limit. Verify important outputs and review generated code before running it.
+- **Small model.** slime-0.8B can give incorrect answers, write faulty code, or reason incorrectly while sounding confident. Check important outputs and review generated code before running it.
+- **Tool calling is not trained for this release.** Do not rely on it for function calling or agent workflows.
+- **Long or looping generations.** The model can sometimes repeat itself and keep generating up to the token limit, especially in thinking mode. Set a sensible `max_new_tokens` for your use case.
+- **Hard benchmarks.** Scores on competition-style coding (LiveCodeBench) and graduate-level science (GPQA-Diamond) are low.
+- **Quantization.** Benchmarks were run on BF16 weights only; quantized versions may score differently.
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE). The base model is [Qwen/Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B).
+Apache License 2.0. See [LICENSE](LICENSE). The base model, [Qwen/Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B), is also Apache-2.0.
+
+## Citation
+
+```bibtex
+@misc{slime08b2026,
+  title        = {slime-0.8B},
+  author       = {{Pinout Labs}},
+  year         = {2026},
+  howpublished = {\url{https://huggingface.co/pinoutlabs/slime-0.8B}}
+}
+```
