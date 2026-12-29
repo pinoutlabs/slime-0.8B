@@ -192,6 +192,37 @@ All scores are percentages, measured on the BF16 weights with greedy decoding an
 - MMLU-Pro is scored by extracting the letter from "the answer is (X)". Answers with no readable letter count as wrong.
 - In thinking mode, some answers reach the 32,768-token limit without finishing; these count as wrong.
 
+### Comparison with small models
+
+<div align="center">
+<img src="assets/comparison.png" alt="slime-0.8B compared with Qwen3.5-0.8B, IBM Granite 4.0 350M and Meta MobileLLM-R1.5-950M" width="980">
+</div>
+
+| Benchmark | slime-0.8B | Qwen3.5-0.8B | Granite 4.0 350M | MobileLLM-R1.5-950M |
+| --- | ---: | ---: | ---: | ---: |
+| HumanEval | 37.80<sup>T</sup> | – | 39 | – |
+| HumanEval+ | 34.15<sup>T</sup> | – | 37 | – |
+| MBPP | 48.15<sup>NT</sup> | – | 48 | – |
+| MBPP+ | 40.74<sup>NT</sup> | – | 38 | – |
+| LiveCodeBench v6 | 3.32<sup>T</sup> | – | – | 29.1 |
+| MATH-500 | 42.20<sup>T</sup> | – | – | 86.6 |
+| GSM8K | 65.73<sup>NT</sup> | – | 30.71 | 82.6 |
+| MMLU | 53.87<sup>NT</sup> | – | 35.01 | – |
+| MMLU-Pro | {{MMLUPRO}} | 42.3 | 12.13 | – |
+| GPQA-Diamond | 20.20<sup>NT</sup> | 11.9 | 24.11 | – |
+| IFEval (prompt strict) | 51.94<sup>NT</sup> | 52.1 | 49.17 | – |
+
+"–" means the score is not published on that model's card.
+
+<small>
+
+- **slime-0.8B:** our runs on the BF16 weights, greedy decoding, max 32,768 new tokens. <sup>T</sup> = thinking, <sup>NT</sup> = non-thinking; each score is the better of the two modes.
+- **Qwen3.5-0.8B:** from its [official card](https://huggingface.co/Qwen/Qwen3.5-0.8B), sampling decoding (temperature 1.0). MMLU-Pro 42.3 and GPQA 11.9 are thinking, IFEval 52.1 is non-thinking. Its GPQA is labelled "GPQA"; its IFEval metric is not stated.
+- **Granite 4.0 350M:** from [IBM's card](https://huggingface.co/ibm-granite/granite-4.0-350m). MMLU 5-shot, MMLU-Pro 5-shot CoT, GPQA 0-shot CoT on the full GPQA set (not Diamond), GSM8K 8-shot, code pass@1.
+- **MobileLLM-R1.5-950M:** from [Meta's card](https://huggingface.co/facebook/MobileLLM-R1.5-950M). LiveCodeBench is average pass@1 over 16 samples; MATH-500 and GSM8K are 0-shot pass@1.
+
+</small>
+
 Reproduction scripts are in [eval/](eval/README.md).
 
 ## Repository contents
@@ -200,7 +231,7 @@ Reproduction scripts are in [eval/](eval/README.md).
 | --- | --- |
 | [`ollama/`](ollama/) | Ollama Modelfiles for BF16, Q8_0 and Q4_K_M |
 | [`eval/`](eval/README.md) | Benchmark harness and rescoring scripts |
-| [`assets/`](assets/) | Benchmark chart and the script that generates it |
+| [`assets/`](assets/) | Benchmark and comparison charts, and the scripts that generate them |
 
 ## Limitations
 
